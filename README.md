@@ -1,6 +1,8 @@
 # PokéAPI MCP Server
 
-A Python [Model Context Protocol (MCP) server](https://modelcontextprotocol.io/) that gives Codex, Claude Code, and a terminal client seven tools for looking up Pokémon data. The server fetches data from [PokéAPI](https://pokeapi.co/) on demand.
+A hosted Python [Model Context Protocol (MCP) server](https://modelcontextprotocol.io/) that gives Codex and Claude Code seven tools for looking up Pokémon data. The server fetches data from [PokéAPI](https://pokeapi.co/) on demand.
+
+**MCP endpoint** · `https://pokemongame-mcp-server.onrender.com/mcp`
 
 ## 1. How the MCP works
 
@@ -29,29 +31,18 @@ The paths below are relative to `https://pokeapi.co/api/v2`. The [PokéAPI OpenA
 
 [client.py](client.py) is an optional interactive MCP client for testing from a terminal. It formats the server responses as summaries, wrapping long descriptions and displaying XP checkpoints at level 1 and every tenth level. Codex and Claude Code connect directly to the server.
 
-## 2. Use it in Codex or Claude Code
+## 2. Connect to the hosted MCP
 
-### Start the server locally
-
-Use Python 3.11 or newer. From the repository folder, install the dependencies and start the server:
-
-```sh
-python -m pip install -r requirements.txt
-python server.py
-```
-
-Keep the server running while your MCP client is connected. The default endpoint is `http://127.0.0.1:8000/mcp`. To try the terminal client, open a second terminal in the same folder, run `python client.py`, and enter `get ability` followed by `overgrow`.
-
-If you already have a hosted instance, use its HTTPS endpoint ending in `/mcp` wherever the commands below use the local URL.
+Connect directly to the Render service using **Streamable HTTP**. The endpoint is public and requires no API key.
 
 ### Connect Codex
 
-In the Codex desktop app, open **Settings → MCP servers → Add server**. Name it `pokemon`, choose **Streamable HTTP**, and enter `http://127.0.0.1:8000/mcp`. Save and restart the app. [Codex MCP documentation](https://learn.chatgpt.com/docs/extend/mcp)
+In the Codex desktop app, open **Settings → MCP servers → Add server**. Name it `pokemon`, choose **Streamable HTTP**, and enter `https://pokemongame-mcp-server.onrender.com/mcp`. Save and restart the app. [Codex MCP documentation](https://learn.chatgpt.com/docs/extend/mcp)
 
 With the Codex CLI, run:
 
 ```sh
-codex mcp add pokemon --url http://127.0.0.1:8000/mcp
+codex mcp add pokemon --url https://pokemongame-mcp-server.onrender.com/mcp
 codex mcp list
 ```
 
@@ -60,7 +51,7 @@ codex mcp list
 From your shell, run:
 
 ```sh
-claude mcp add --transport http pokemon --scope user http://127.0.0.1:8000/mcp
+claude mcp add --transport http pokemon --scope user https://pokemongame-mcp-server.onrender.com/mcp
 claude mcp list
 ```
 
@@ -72,10 +63,4 @@ Ask Codex or Claude Code:
 
 > Use the Pokémon MCP server's `Get_nature` tool to look up `adamant`. Which stat does it raise, and which does it lower?
 
-If the client cannot connect, check that the local server is running and that the configured URL includes `/mcp`. For a hosted instance, verify the service URL and check the deployment logs.
-
-### Host it on Render
-
-Create a Python web service linked to this repository. Use `pip install -r requirements.txt` as the build command and `python server.py` as the start command. When Render sets `PORT`, the server listens on `0.0.0.0` at that port. Use `https://YOUR-SERVICE.onrender.com/mcp` as the MCP endpoint after deployment. [Render web service documentation](https://render.com/docs/web-services)
-
-The server currently has no authentication, so a public deployment allows anyone with the endpoint to call its tools. On Render's free tier, the first request after inactivity can take about a minute, and server-generated files such as `output.csv` are temporary. [Render free-tier limits](https://render.com/docs/free)
+If the first connection times out, check that the URL ends in `/mcp`. Render's free service sleeps after 15 minutes of inactivity. Give it about a minute to wake up, then retry. [Render free-tier limits](https://render.com/docs/free)
